@@ -242,17 +242,20 @@ const isGironi = groupStandings.length > 0;
           <div className="w-7 h-7 flex items-center justify-center text-sm font-black bg-slate-50 rounded-lg border border-slate-100">{match.status === 'finished' ? match.scoreA : '-'}</div>
           <div className="text-[7px] font-black text-slate-300 px-0.5">-</div>
           <div className="w-7 h-7 flex items-center justify-center text-sm font-black bg-slate-50 rounded-lg border border-slate-100">{match.status === 'finished' ? match.scoreB : '-'}</div>
-          {match.status === 'finished' && match.forfeit && (
-            <span className="ml-1 text-[8px] font-black px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-700">TAV.</span>
-          )}
+      
         </div>
         <div className="flex-1 flex items-center gap-1 min-w-0">
           {teamB?.logoUrl
             ? <img src={teamB.logoUrl} alt="" className="w-5 h-5 rounded object-cover flex-shrink-0 border border-slate-100" />
             : <div className="w-5 h-5 rounded bg-slate-100 flex items-center justify-center text-[9px] font-black text-slate-400 flex-shrink-0">{teamB?.name?.charAt(0) ?? '?'}</div>
           }
-          <span className="font-bold text-slate-700 text-[11px] truncate">{teamB?.name ?? '---'}</span>
+                    <span className="font-bold text-slate-700 text-[11px] truncate">{teamB?.name ?? '---'}</span>
         </div>
+        <span className="w-9 flex-shrink-0 text-center">
+          {match.status === 'finished' && match.forfeit && (
+            <span className="text-[8px] font-black px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-700">TAV.</span>
+          )}
+        </span>
         {match.status === 'finished' && hasEvents && (
           <span className="text-[9px] text-slate-400 flex-shrink-0 ml-1">{isExpanded ? '▲' : '▼'}</span>
         )}
