@@ -616,13 +616,44 @@ for (let i = shuffled.length - 1; i > 0; i--) {
             </div>
 
             {activeTab === 'gironi' && groups.map((group, groupIdx) => (
-              <div key={group.name} className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+              <div key={group.name} className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden max-w-full">
                 <div className="bg-blue-600 px-6 py-4"><h2 className="text-white font-black text-lg">Girone {group.name}</h2></div>
                 <div className="grid md:grid-cols-2 gap-6 p-3 sm:p-6">
-                  <div>
+                  <div className="min-w-0">
                     <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">Classifica</h3>
-                    <div className="overflow-x-auto">
-                    <table className="w-full text-[11px]" style={{minWidth: '300px'}}>
+                    <div className="overflow-x-auto" style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-x pan-y' }}>
+                    <table className="text-[11px] w-full" style={{ minWidth: '360px' }}>
+                      <thead><tr className="text-[8px] font-black uppercase text-slate-400">
+                        <th className="text-left py-2 pr-2 w-[120px]">Squadra</th>
+                        <th className="text-center py-2 px-1">PT</th>
+                        <th className="text-center py-2 px-1">P</th><th className="text-center py-2 px-1">V</th>
+                        <th className="text-center py-2 px-1">N</th><th className="text-center py-2 px-1">S</th>
+                        <th className="text-center py-2 px-1">GF</th><th className="text-center py-2 px-1">GS</th>
+                        <th className="text-center py-2 px-1">DR</th>
+                      </tr></thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {getGroupStandings(group).map((s: any, i: number) => (
+                          <tr key={s.name} className={`hover:bg-slate-50 ${i < 2 ? 'font-bold' : ''}`}>
+                            <td className="py-2 pr-2 text-slate-700">
+                              <div className="flex items-center gap-1 max-w-[120px]">
+                                {i < 2 && <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block flex-shrink-0"></span>}
+                                {i === 2 && groups.length >= 3 && <span className="w-2 h-2 rounded-full bg-amber-400 inline-block flex-shrink-0"></span>}
+                                <span className="truncate">{i + 1}. {s.name}</span>
+                              </div>
+                            </td>
+                            <td className="text-center py-2 px-1 font-black text-blue-600">{s.pts}</td>
+                            <td className="text-center py-2 px-1">{s.p}</td>
+                            <td className="text-center py-2 px-1 text-emerald-600">{s.w}</td>
+                            <td className="text-center py-2 px-1 text-slate-400">{s.d}</td>
+                            <td className="text-center py-2 px-1 text-red-400">{s.l}</td>
+                            <td className="text-center py-2 px-1">{s.gf}</td>
+                            <td className="text-center py-2 px-1">{s.ga}</td>
+                            <td className="text-center py-2 px-1">{s.gf - s.ga}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    </div>
                       <thead><tr className="text-[8px] font-black uppercase text-slate-400">
                         <th className="text-left py-2 w-[110px]">Squadra</th>
                         <th className="text-center py-2">P</th><th className="text-center py-2">V</th>
@@ -658,7 +689,7 @@ for (let i = shuffled.length - 1; i > 0; i--) {
                     <div className="mt-3 flex gap-3 text-[10px] font-bold text-slate-400">
                       <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Qualificati</span>
                       {groups.length >= 3 && <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> Possibile terza</span>}
-                    </div>
+                                     <div className="min-w-0">
   <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">Partite</h3>
   <div className="space-y-4">
     {(() => {
