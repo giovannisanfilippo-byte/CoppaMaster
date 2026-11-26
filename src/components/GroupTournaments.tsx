@@ -618,13 +618,13 @@ for (let i = shuffled.length - 1; i > 0; i--) {
             {activeTab === 'gironi' && groups.map((group, groupIdx) => (
               <div key={group.name} className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
                 <div className="bg-blue-600 px-6 py-4"><h2 className="text-white font-black text-lg">Girone {group.name}</h2></div>
-                <div className="grid md:grid-cols-2 gap-6 p-6">
+                <div className="grid md:grid-cols-2 gap-6 p-3 sm:p-6">
                   <div>
                     <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">Classifica</h3>
-                    <div className="overflow-x-auto -mx-1">
-                    <table className="text-[11px]" style={{minWidth: '340px'}}>
+                    <div className="overflow-x-auto">
+                    <table className="w-full text-[11px]" style={{minWidth: '300px'}}>
                       <thead><tr className="text-[8px] font-black uppercase text-slate-400">
-                        <th className="text-left py-2 w-[30%]">Squadra</th>
+                        <th className="text-left py-2 w-[110px]">Squadra</th>
                         <th className="text-center py-2">P</th><th className="text-center py-2">V</th>
                         <th className="text-center py-2">N</th><th className="text-center py-2">S</th>
                         <th className="text-center py-2">GF</th>
@@ -636,7 +636,7 @@ for (let i = shuffled.length - 1; i > 0; i--) {
                         {getGroupStandings(group).map((s: any, i: number) => (
                           <tr key={s.name} className={`hover:bg-slate-50 ${i < 2 ? 'font-bold' : ''}`}>
                             <td className="py-2 text-slate-700">
-                              <div className="flex items-center gap-1 truncate">
+                              <div className="flex items-center gap-1 max-w-[110px]">
                                 {i < 2 && <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block flex-shrink-0"></span>}
                                 {i === 2 && groups.length >= 3 && <span className="w-2 h-2 rounded-full bg-amber-400 inline-block flex-shrink-0"></span>}
                                 <span className="truncate">{i + 1}. {s.name}</span>
@@ -711,7 +711,9 @@ for (let i = shuffled.length - 1; i > 0; i--) {
                         <span className="text-[10px] font-black text-slate-300">VS</span>
                         <input type="number" min="0" className="w-10 h-8 text-center text-sm font-black bg-white rounded-lg border border-slate-200 outline-none" value={match.scoreB} onChange={e => updateScore(groupIdx, matchIdx, match.scoreA, parseInt(e.target.value) || 0)} />
                         <span className="text-xs font-bold text-slate-600 flex-1 truncate">{match.teamB?.name}</span>
-{match.forfeit && <span className="text-[8px] font-black px-1 py-0.5 rounded bg-amber-100 text-amber-700 flex-shrink-0">TAV.</span>}
+<span className="w-8 flex-shrink-0 text-center">
+  {match.forfeit && <span className="text-[8px] font-black px-1 py-0.5 rounded bg-amber-100 text-amber-700">TAV.</span>}
+</span>
                         <button onClick={() => openMatchReport(match)} className="text-[9px] font-black uppercase text-blue-600 bg-blue-50 px-1.5 py-1 rounded-full hover:bg-blue-100 flex-shrink-0">R</button>
                       </div>
                     );
@@ -747,7 +749,9 @@ for (let i = shuffled.length - 1; i > 0; i--) {
                         <span className="text-[10px] font-black text-slate-300">VS</span>
                         <input type="number" min="0" className="w-10 h-8 text-center text-sm font-black bg-white rounded-lg border border-slate-200 outline-none" value={match.scoreB} onChange={e => updateScore(groupIdx, matchIdx, match.scoreA, parseInt(e.target.value) || 0)} />
                         <span className="text-xs font-bold text-slate-600 flex-1 truncate">{match.teamB?.name}</span>
-{match.forfeit && <span className="text-[8px] font-black px-1 py-0.5 rounded bg-amber-100 text-amber-700 flex-shrink-0">TAV.</span>}
+<span className="w-8 flex-shrink-0 text-center">
+  {match.forfeit && <span className="text-[8px] font-black px-1 py-0.5 rounded bg-amber-100 text-amber-700">TAV.</span>}
+</span>
                         <button onClick={() => openMatchReport(match)} className="text-[9px] font-black uppercase text-blue-600 bg-blue-50 px-1.5 py-1 rounded-full hover:bg-blue-100 flex-shrink-0">R</button>
                       </div>
                     );
