@@ -231,6 +231,7 @@ const isGironi = groupStandings.length > 0;
         className={`px-2 py-2 flex items-center gap-1 ${match.status === 'finished' && hasEvents ? 'cursor-pointer active:bg-slate-50' : ''}`}
         onClick={() => match.status === 'finished' && hasEvents && setExpandedMatchId(isExpanded ? null : match.id)}
       >
+                <span className="w-[52px] flex-shrink-0"></span>
         <div className="flex-1 flex items-center justify-end gap-1 min-w-0">
           <span className="font-bold text-slate-700 text-[11px] truncate">{teamA?.name ?? '---'}</span>
           {teamA?.logoUrl
@@ -256,9 +257,9 @@ const isGironi = groupStandings.length > 0;
             <span className="text-[8px] font-black px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-700">TAV.</span>
           )}
         </span>
-        {match.status === 'finished' && hasEvents && (
-          <span className="text-[9px] text-slate-400 flex-shrink-0 ml-1">{isExpanded ? '▲' : '▼'}</span>
-        )}
+                <span className="w-4 flex-shrink-0 text-center text-[9px] text-slate-400">
+          {match.status === 'finished' && hasEvents ? (isExpanded ? '▲' : '▼') : ''}
+        </span>
       </div>
 
       {isExpanded && (
