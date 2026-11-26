@@ -654,42 +654,12 @@ for (let i = shuffled.length - 1; i > 0; i--) {
                       </tbody>
                     </table>
                     </div>
-                      <thead><tr className="text-[8px] font-black uppercase text-slate-400">
-                        <th className="text-left py-2 w-[110px]">Squadra</th>
-                        <th className="text-center py-2">P</th><th className="text-center py-2">V</th>
-                        <th className="text-center py-2">N</th><th className="text-center py-2">S</th>
-                        <th className="text-center py-2">GF</th>
-                        <th className="text-center py-2 w-[28px]">GS</th>
-                        <th className="text-center py-2 w-[28px]">DR</th>
-                        <th className="text-center py-2 w-[28px]">PT</th>
-                      </tr></thead>
-                      <tbody className="divide-y divide-slate-100">
-                        {getGroupStandings(group).map((s: any, i: number) => (
-                          <tr key={s.name} className={`hover:bg-slate-50 ${i < 2 ? 'font-bold' : ''}`}>
-                            <td className="py-2 text-slate-700">
-                              <div className="flex items-center gap-1 max-w-[110px]">
-                                {i < 2 && <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block flex-shrink-0"></span>}
-                                {i === 2 && groups.length >= 3 && <span className="w-2 h-2 rounded-full bg-amber-400 inline-block flex-shrink-0"></span>}
-                                <span className="truncate">{i + 1}. {s.name}</span>
-                              </div>
-                            </td>
-                            <td className="text-center py-2">{s.p}</td>
-                            <td className="text-center py-2 text-emerald-600">{s.w}</td>
-                            <td className="text-center py-2 text-slate-400">{s.d}</td>
-                            <td className="text-center py-2 text-red-400">{s.l}</td>
-                            <td className="text-center py-2">{s.gf}</td>
-                            <td className="text-center py-2 w-[28px]">{s.ga}</td>
-                            <td className="text-center py-2 w-[28px]">{s.gf - s.ga}</td>
-                            <td className="text-center py-2 w-[28px] font-black text-blue-600">{s.pts}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                    </div>
                     <div className="mt-3 flex gap-3 text-[10px] font-bold text-slate-400">
                       <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Qualificati</span>
                       {groups.length >= 3 && <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> Possibile terza</span>}
-                                     <div className="min-w-0">
+                    </div>
+                  </div>
+                  <div className="min-w-0">
   <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">Partite</h3>
   <div className="space-y-4">
     {(() => {
