@@ -81,7 +81,12 @@ const manualValid = groupMode === 'auto' || (
         }));
         return { name: groupName, teams: groupTeams, matches };
       });
-      setGroups(reconstructedGroups);
+            setGroups(reconstructedGroups);
+      const allMatchIds = matchesData.map((m: any) => m.id);
+      if (allMatchIds.length > 0) {
+        const { data: eventsData } = await supabase.from('match_events').select('*').in('match_id', allMatchIds);
+        if (eventsData) setAllEvents(eventsData.map((e: any) => ({ id: e.id, matchId: e.match_id, playerId: e.player_id, type: e.event_type })));
+      }
       if (playoffMatchesData.length > 0) {
         const loadedPlayoffMatches = playoffMatchesData
           .sort((a, b) => b.round - a.round || a.position_in_round - b.position_in_round)
