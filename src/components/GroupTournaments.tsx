@@ -641,10 +641,11 @@ for (let i = shuffled.length - 1; i > 0; i--) {
                           <tr key={s.name} className={`hover:bg-slate-50 ${i < 2 ? 'font-bold' : ''}`}>
                             <td className="py-2 pr-2 text-slate-700">
                               <div className="flex items-center gap-1 max-w-[120px]">
-                                {i < 2 && <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block flex-shrink-0"></span>}
-                                {i === 2 && groups.length >= 3 && <span className="w-2 h-2 rounded-full bg-amber-400 inline-block flex-shrink-0"></span>}
-                                <span className="flex-shrink-0">{i + 1}.</span>
-                                {teams.find(t => t.id === s.id)?.logo_url && <img src={teams.find(t => t.id === s.id)?.logo_url} alt="" className="w-4 h-4 rounded object-contain flex-shrink-0" />}
+                                <span className={`w-2 h-2 rounded-full inline-block flex-shrink-0 ${i < 2 ? 'bg-emerald-500' : i === 2 && groups.length >= 3 ? 'bg-amber-400' : 'bg-transparent'}`}></span>
+                                <span className="flex-shrink-0 w-4">{i + 1}.</span>
+                                {teams.find(t => t.id === s.id)?.logo_url
+                                  ? <img src={teams.find(t => t.id === s.id)?.logo_url} alt="" className="w-4 h-4 rounded object-contain flex-shrink-0" />
+                                  : <span className="w-4 h-4 flex-shrink-0"></span>}
                                 <span className="truncate">{s.name}</span>
                               </div>
                             </td>
