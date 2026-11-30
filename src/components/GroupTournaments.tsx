@@ -465,7 +465,7 @@ for (let i = shuffled.length - 1; i > 0; i--) {
     allEvents.filter(e => e.type === 'gol').forEach(e => {
       const player = players.find(p => p.id === e.playerId);
       if (!player) return;
-      if (!stats[e.playerId]) { const team = teams.find(t => t.id === player.team_id); stats[e.playerId] = { name: player.name, team: team?.name || '', goals: 0 }; }
+      if (!stats[e.playerId]) { const team = teams.find(t => t.id === player.team_id); stats[e.playerId] = { name: player.name, team: team?.name || '', logoUrl: team?.logo_url || '', goals: 0 }; }
       stats[e.playerId].goals++;
     });
     return Object.values(stats).sort((a: any, b: any) => b.goals - a.goals);
@@ -476,7 +476,7 @@ for (let i = shuffled.length - 1; i > 0; i--) {
     allEvents.filter(e => e.type === 'assist').forEach(e => {
       const player = players.find(p => p.id === e.playerId);
       if (!player) return;
-      if (!stats[e.playerId]) { const team = teams.find(t => t.id === player.team_id); stats[e.playerId] = { name: player.name, team: team?.name || '', assists: 0 }; }
+      if (!stats[e.playerId]) { const team = teams.find(t => t.id === player.team_id); stats[e.playerId] = { name: player.name, team: team?.name || '', logoUrl: team?.logo_url || '', assists: 0 }; }
       stats[e.playerId].assists++;
     });
     return Object.values(stats).sort((a: any, b: any) => b.assists - a.assists);
@@ -643,7 +643,9 @@ for (let i = shuffled.length - 1; i > 0; i--) {
                               <div className="flex items-center gap-1 max-w-[120px]">
                                 {i < 2 && <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block flex-shrink-0"></span>}
                                 {i === 2 && groups.length >= 3 && <span className="w-2 h-2 rounded-full bg-amber-400 inline-block flex-shrink-0"></span>}
-                                <span className="truncate">{i + 1}. {s.name}</span>
+                                <span className="flex-shrink-0">{i + 1}.</span>
+                                {teams.find(t => t.id === s.id)?.logo_url && <img src={teams.find(t => t.id === s.id)?.logo_url} alt="" className="w-4 h-4 rounded object-contain flex-shrink-0" />}
+                                <span className="truncate">{s.name}</span>
                               </div>
                             </td>
                             <td className="text-center py-2 px-1 font-black text-blue-600">{s.pts}</td>
@@ -798,12 +800,12 @@ for (let i = shuffled.length - 1; i > 0; i--) {
                                   return (
                                     <div key={match.id} className="bg-white rounded-2xl shadow-sm border border-slate-200 w-64 overflow-hidden hover:border-indigo-300 transition-all">
                                       <div className={`flex items-center justify-between px-4 py-3 ${match.played && match.scoreA > match.scoreB ? 'bg-indigo-50' : ''}`}>
-                                        <span className={`text-sm font-bold truncate flex-1 ${match.played && match.scoreA > match.scoreB ? 'text-indigo-600' : 'text-slate-700'}`}>{match.teamA?.name || '---'}</span>
+                                        <span className={`text-sm font-bold truncate flex-1 ${match.played && match.scoreA > match.scoreB ? 'text-indigo-600' : 'text-slate-700'}`}>{match.teamA?.logo_url && <img src={match.teamA.logo_url} alt="" className="inline w-5 h-5 rounded object-contain mr-1.5 align-middle" />}{match.teamA?.name || '---'}</span>
                                         <input type="number" min="0" className="w-10 h-8 text-center text-sm font-black bg-white rounded-lg border border-slate-200 outline-none ml-2" value={match.scoreA} onChange={e => updatePlayoffScore(matchIdx, parseInt(e.target.value) || 0, match.scoreB)} />
                                       </div>
                                       <div className="h-px bg-slate-100" />
                                       <div className={`flex items-center justify-between px-4 py-3 ${match.played && match.scoreB > match.scoreA ? 'bg-indigo-50' : ''}`}>
-                                        <span className={`text-sm font-bold truncate flex-1 ${match.played && match.scoreB > match.scoreA ? 'text-indigo-600' : 'text-slate-700'}`}>{match.teamB?.name || '---'}</span>
+                                        <span className={`text-sm font-bold truncate flex-1 ${match.played && match.scoreB > match.scoreA ? 'text-indigo-600' : 'text-slate-700'}`}>{match.teamB?.logo_url && <img src={match.teamB.logo_url} alt="" className="inline w-5 h-5 rounded object-contain mr-1.5 align-middle" />}{match.teamB?.name || '---'}</span>
                                         <input type="number" min="0" className="w-10 h-8 text-center text-sm font-black bg-white rounded-lg border border-slate-200 outline-none ml-2" value={match.scoreB} onChange={e => updatePlayoffScore(matchIdx, match.scoreA, parseInt(e.target.value) || 0)} />
                                       </div>
                                       <div className="px-4 py-2 bg-slate-50 border-t border-slate-100 flex justify-center">
@@ -837,7 +839,12 @@ for (let i = shuffled.length - 1; i > 0; i--) {
                       <tr key={s.name} className="hover:bg-slate-50">
                         <td className="px-4 py-4 font-black text-slate-300">{i + 1}</td>
                         <td className="px-4 py-4 font-bold text-slate-700">{s.name}</td>
-                        <td className="px-4 py-4 text-slate-400">{s.team}</td>
+                        <td className="px-4 py-4 text-slate-400">
+                          <div className="flex items-center gap-2">
+                            {s.logoUrl && <img src={s.logoUrl} alt="" className="w-5 h-5 rounded object-contain flex-shrink-0" />}
+                            <span>{s.team}</span>
+                          </div>
+                        </td>
                         <td className="px-4 py-4 text-center font-black text-blue-600">{s.goals}</td>
                       </tr>
                     ))}
@@ -859,7 +866,12 @@ for (let i = shuffled.length - 1; i > 0; i--) {
                       <tr key={s.name} className="hover:bg-slate-50">
                         <td className="px-4 py-4 font-black text-slate-300">{i + 1}</td>
                         <td className="px-4 py-4 font-bold text-slate-700">{s.name}</td>
-                        <td className="px-4 py-4 text-slate-400">{s.team}</td>
+                        <td className="px-4 py-4 text-slate-400">
+                          <div className="flex items-center gap-2">
+                            {s.logoUrl && <img src={s.logoUrl} alt="" className="w-5 h-5 rounded object-contain flex-shrink-0" />}
+                            <span>{s.team}</span>
+                          </div>
+                        </td>
                         <td className="px-4 py-4 text-center font-black text-blue-600">{s.assists}</td>
                       </tr>
                     ))}
