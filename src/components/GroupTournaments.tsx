@@ -1033,7 +1033,7 @@ for (let i = shuffled.length - 1; i > 0; i--) {
                 {[selectedMatch.teamA, selectedMatch.teamB].map((team: any) => (
                   <div key={team?.id} className="space-y-3">
                     <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400">{team?.name}</h3>
-                    {players.filter(p => p.team_id === team?.id).map(player => {
+                    {players.filter(p => p.team_id === team?.id).sort((a: any, b: any) => a.name.localeCompare(b.name, 'it')).map(player => {
                       const pEvents = matchEvents.filter(e => e.playerId === player.id);
                       const goals = pEvents.filter(e => e.type === 'gol');
                       const assists = pEvents.filter(e => e.type === 'assist');
