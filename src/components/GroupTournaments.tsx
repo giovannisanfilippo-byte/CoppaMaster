@@ -259,7 +259,21 @@ for (let i = shuffled.length - 1; i > 0; i--) {
     }
   };
 
-    const toggleForfeit = async (side: 'home' | 'away') => {
+      const changeReportScore = async (sA: number, sB: number) => {
+    if (!selectedMatch) return;
+    const id = selectedMatch.id;
+    if (typeof selectedMatch.round !== 'undefined') {
+      const idx = playoffMatches.findIndex(m => m.id === id);
+      await updatePlayoffScore(idx, sA, sB);
+    } else {
+      const gi = groups.findIndex(g => g.matches.some((m: any) => m.id === id));
+      const mi = groups[gi].matches.findIndex((m: any) => m.id === id);
+      await updateScore(gi, mi, sA, sB);
+    }
+    setSelectedMatch((prev: any) => ({ ...prev, scoreA: sA, scoreB: sB, played: true }));
+  };
+
+  const toggleForfeit = async (side: 'home' | 'away') => {
     if (!selectedMatch) return;
     const isPlayoff = typeof selectedMatch.round !== 'undefined';
     const newForfeit = selectedMatch.forfeit === side ? null : side;
@@ -921,9 +935,9 @@ for (let i = shuffled.length - 1; i > 0; i--) {
               <div className="flex items-center justify-center gap-8">
                 <div className="flex-1 text-right font-black text-lg">{selectedMatch.teamA?.name}</div>
                 <div className="flex gap-4 items-center">
-                  <span className="w-16 h-16 flex items-center justify-center text-3xl font-black bg-white/10 rounded-2xl">{selectedMatch.scoreA}</span>
+                  <input type="number" min="0" value={selectedMatch.scoreA} onChange={e => changeReportScore(parseInt(e.target.value) || 0, selectedMatch.scoreB)} className="w-16 h-16 text-center text-3xl font-black bg-white/10 rounded-2xl border border-white/20 outline-none focus:ring-2 focus:ring-indigo-500" />
                   <span className="text-white/20 font-black">VS</span>
-                  <span className="w-16 h-16 flex items-center justify-center text-3xl font-black bg-white/10 rounded-2xl">{selectedMatch.scoreB}</span>
+                  <input type="number" min="0" value={selectedMatch.scoreB} onChange={e => changeReportScore(selectedMatch.scoreA, parseInt(e.target.value) || 0)} className="w-16 h-16 text-center text-3xl font-black bg-white/10 rounded-2xl border border-white/20 outline-none focus:ring-2 focus:ring-indigo-500" />
                 </div>
                 <div className="flex-1 font-black text-lg">{selectedMatch.teamB?.name}</div>
               </div>
