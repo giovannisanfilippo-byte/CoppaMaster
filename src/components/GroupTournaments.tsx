@@ -155,13 +155,20 @@ for (let i = shuffled.length - 1; i > 0; i--) {
       }
       for (const group of newGroups) {
         const matchesToInsert: any[] = [];
-        for (let i = 0; i < group.teams.length; i++) {
-          for (let j = i + 1; j < group.teams.length; j++) {
-            matchesToInsert.push({ tournament_id: tournament.id, team_a_id: group.teams[i].id, team_b_id: group.teams[j].id, score_a: 0, score_b: 0, status: 'scheduled', round: 1, match_type: `girone_${group.name}`, is_return_match: false, user_id: user.id });
+                const tlist: any[] = [...group.teams];
+        if (tlist.length % 2 !== 0) tlist.push(null);
+        const nT = tlist.length;
+        const nRounds = nT - 1;
+        for (let r = 0; r < nRounds; r++) {
+          for (let i = 0; i < nT / 2; i++) {
+            const a = tlist[i]; const b = tlist[nT - 1 - i];
+            if (!a || !b) continue;
+            matchesToInsert.push({ tournament_id: tournament.id, team_a_id: a.id, team_b_id: b.id, score_a: 0, score_b: 0, status: 'scheduled', round: r + 1, match_type: `girone_${group.name}`, is_return_match: false, user_id: user.id });
             if (matchMode === 'andata_ritorno') {
-              matchesToInsert.push({ tournament_id: tournament.id, team_a_id: group.teams[j].id, team_b_id: group.teams[i].id, score_a: 0, score_b: 0, status: 'scheduled', round: 2, match_type: `girone_${group.name}`, is_return_match: true, user_id: user.id });
+              matchesToInsert.push({ tournament_id: tournament.id, team_a_id: b.id, team_b_id: a.id, score_a: 0, score_b: 0, status: 'scheduled', round: nRounds + r + 1, match_type: `girone_${group.name}`, is_return_match: true, user_id: user.id });
             }
           }
+          tlist.splice(1, 0, tlist.pop());
         }
         const { data: savedMatches } = await supabase.from('matches').insert(matchesToInsert).select();
         if (savedMatches) {
@@ -693,7 +700,7 @@ for (let i = shuffled.length - 1; i > 0; i--) {
       const teamList = [...group.teams];
       if (teamList.length % 2 !== 0) teamList.push(null);
       const numTeams = teamList.length;
-      const giornate: any[][] = [];
+      const rotGiornate: any[][] = [];
       const tl = [...teamList];
       for (let round = 0; round < numTeams - 1; round++) {
         const gMatches: any[] = [];
@@ -702,9 +709,13 @@ for (let i = shuffled.length - 1; i > 0; i--) {
             gMatches.push({ homeId: tl[i].id, awayId: tl[numTeams - 1 - i].id });
           }
         }
-        giornate.push(gMatches);
+        rotGiornate.push(gMatches);
         tl.splice(1, 0, tl.pop()!);
       }
+      const andataRounds = [...new Set(andataMatches.map((m: any) => m.giornata))].sort((a: any, b: any) => a - b);
+      const giornate: any[][] = andataRounds.length > 1
+        ? andataRounds.map((r: any) => andataMatches.filter((m: any) => m.giornata === r).map((m: any) => ({ homeId: m.teamA?.id, awayId: m.teamB?.id })))
+        : rotGiornate;
 
       return (
         <>
