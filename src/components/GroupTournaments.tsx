@@ -74,7 +74,7 @@ const manualValid = groupMode === 'auto' || (
       const reconstructedGroups = groupNames.map(groupName => {
         const gMatches = gironeMatches.filter(m => m.match_type === `girone_${groupName}`);
         const groupTeamIds = [...new Set([...gMatches.map(m => m.team_a_id), ...gMatches.map(m => m.team_b_id)].filter(Boolean))];
-        const groupTeams = groupTeamIds.map(id => teamsMap[id]).filter(Boolean);
+        const groupTeams = groupTeamIds.map(id => teamsMap[id]).filter(Boolean).sort((a: any, b: any) => a.name.localeCompare(b.name, 'it'));
         const matches = gMatches.map(m => ({
           id: m.id, teamA: teamsMap[m.team_a_id], teamB: teamsMap[m.team_b_id],
           scoreA: m.score_a, scoreB: m.score_b, played: m.status === 'finished', isReturn: m.is_return_match, forfeit: m.forfeit
