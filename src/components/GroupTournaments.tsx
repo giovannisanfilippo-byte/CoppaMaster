@@ -77,7 +77,7 @@ const manualValid = groupMode === 'auto' || (
         const groupTeams = groupTeamIds.map(id => teamsMap[id]).filter(Boolean).sort((a: any, b: any) => a.name.localeCompare(b.name, 'it'));
         const matches = gMatches.map(m => ({
           id: m.id, teamA: teamsMap[m.team_a_id], teamB: teamsMap[m.team_b_id],
-          scoreA: m.score_a, scoreB: m.score_b, played: m.status === 'finished', isReturn: m.is_return_match, forfeit: m.forfeit
+          scoreA: m.score_a, scoreB: m.score_b, played: m.status === 'finished', giornata: m.round, isReturn: m.is_return_match, forfeit: m.forfeit
         }));
         return { name: groupName, teams: groupTeams, matches };
       });
@@ -167,7 +167,7 @@ for (let i = shuffled.length - 1; i > 0; i--) {
         if (savedMatches) {
           group.matches = savedMatches.map((m: any) => ({
             id: m.id, teamA: group.teams.find((t: any) => t.id === m.team_a_id), teamB: group.teams.find((t: any) => t.id === m.team_b_id),
-            scoreA: m.score_a, scoreB: m.score_b, played: m.status === 'finished', isReturn: m.is_return_match, forfeit: m.forfeit
+            scoreA: m.score_a, scoreB: m.score_b, played: m.status === 'finished', giornata: m.round, isReturn: m.is_return_match, forfeit: m.forfeit
           }));
         }
       }
