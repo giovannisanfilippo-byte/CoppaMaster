@@ -162,7 +162,12 @@ const isGironi = groupStandings.length > 0;
       tl.splice(1, 0, tl.pop()!);
     }
 
-    return { groupName, andataMatches, ritornoMatches, giornate };
+    const andataRounds = [...new Set(andataMatches.map((m: any) => m.round))].sort((a: any, b: any) => a - b);
+    const savedGiornate: any[][] = andataRounds.length > 1
+      ? andataRounds.map((r: any) => andataMatches.filter((m: any) => m.round === r).map((m: any) => ({ homeId: m.teamAId, awayId: m.teamBId })))
+      : giornate;
+
+    return { groupName, andataMatches, ritornoMatches, giornate: savedGiornate };
   });
 }, [matches, groupStandings]);
 
