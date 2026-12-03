@@ -470,6 +470,7 @@ const um = matches.map(m => m.id === matchId ? { ...m, scoreA, scoreB, status: '
                         const tA = teams.find(t => t.id === match.teamAId); const tB = teams.find(t => t.id === match.teamBId);
                         return (
                           <div key={match.id} className="bg-white px-2 py-2 rounded-xl shadow-sm border border-slate-200 flex items-center gap-1">
+                            <span className="w-9 flex-shrink-0"></span>
                             <div className="flex-1 flex items-center justify-end gap-1 min-w-0">
                               <span className="font-bold text-slate-700 text-[11px] truncate">{tA?.name}</span>
                               {tA?.logoUrl
