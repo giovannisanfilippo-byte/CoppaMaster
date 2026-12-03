@@ -487,8 +487,13 @@ const um = matches.map(m => m.id === matchId ? { ...m, scoreA, scoreB, status: '
                                 ? <img src={tB.logoUrl} alt="" className="w-5 h-5 rounded object-cover flex-shrink-0 border border-slate-100" />
                                 : <div className="w-5 h-5 rounded bg-slate-100 flex items-center justify-center text-[9px] font-black text-slate-400 flex-shrink-0">{tB?.name?.charAt(0) ?? '?'}</div>
                               }
-                              <span className="font-bold text-slate-700 text-[11px] truncate">{tB?.name}</span>
+                               <span className="font-bold text-slate-700 text-[11px] truncate">{tB?.name}</span>
                             </div>
+                            <span className="w-9 flex-shrink-0 text-center">
+                              {match.status === 'finished' && match.forfeit && (
+                                <span className="text-[8px] font-black px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-700">TAV.</span>
+                              )}
+                            </span>
                             <button onClick={() => setSelectedMatchId(match.id)} className="flex-shrink-0 ml-1 text-indigo-400 hover:text-indigo-600 bg-indigo-50 hover:bg-indigo-100 p-1.5 rounded-lg transition-colors">📋</button>
                           </div>
                         );
