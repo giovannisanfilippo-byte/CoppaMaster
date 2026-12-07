@@ -378,21 +378,46 @@ for (let i = shuffled.length - 1; i > 0; i--) {
   });
       qualifiedTeams = [...qualifiedTeams, ...sortedThirds.slice(0, bracketSize - qualifiedTeams.length)];
     }
-    const matchups: any[] = [];
-    const usedTeams = new Set<string>();
-    for (const first of firsts) {
-      if (usedTeams.has(first.id)) continue;
-      const opponent = seconds.find((s: any) => s.groupName !== first.groupName && !usedTeams.has(s.id));
-      if (opponent) {
-        matchups.push({ teamA: first, teamB: opponent });
-        usedTeams.add(first.id);
-        usedTeams.add(opponent.id);
+        const shuffleArr = (arr: any[]) => {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+    const findPairing = (teamsList: any[], allowFirstVsFirst: boolean): any[] | null => {
+      const used: boolean[] = teamsList.map(() => false);
+      const result: any[] = [];
+      const ok = (a: any, b: any) => a.groupName !== b.groupName && (allowFirstVsFirst || !(a.position === 1 && b.position === 1));
+      const solve = (): boolean => {
+        const i = used.findIndex(u => !u);
+        if (i === -1) return true;
+        used[i] = true;
+        for (let j = 0; j < teamsList.length; j++) {
+          if (used[j] || !ok(teamsList[i], teamsList[j])) continue;
+          used[j] = true;
+          result.push({ teamA: teamsList[i], teamB: teamsList[j] });
+          if (solve()) return true;
+          result.pop();
+          used[j] = false;
+        }
+        used[i] = false;
+        return false;
+      };
+      return solve() ? result : null;
+    };
+    const shuffledQualified = shuffleArr(qualifiedTeams);
+    let matchups: any[] =
+      findPairing(shuffledQualified, false) ||
+      findPairing(shuffledQualified, true) ||
+      [];
+    if (matchups.length === 0) {
+      for (let i = 0; i < shuffledQualified.length - 1; i += 2) {
+        matchups.push({ teamA: shuffledQualified[i], teamB: shuffledQualified[i + 1] });
       }
     }
-    const remaining = qualifiedTeams.filter(t => !usedTeams.has(t.id));
-    for (let i = 0; i < remaining.length - 1; i += 2) {
-      matchups.push({ teamA: remaining[i], teamB: remaining[i + 1] });
-    }
+    matchups = shuffleArr(matchups);
     try {
       const rounds: { round: number, count: number }[] = [];
       let r = 2;
