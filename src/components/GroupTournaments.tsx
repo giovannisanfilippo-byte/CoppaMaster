@@ -378,7 +378,7 @@ for (let i = shuffled.length - 1; i > 0; i--) {
   });
       qualifiedTeams = [...qualifiedTeams, ...sortedThirds.slice(0, bracketSize - qualifiedTeams.length)];
     }
-        const shuffleArr = (arr: any[]) => {
+            const shuffleArr = (arr: any[]) => {
       const a = [...arr];
       for (let i = a.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -386,36 +386,50 @@ for (let i = shuffled.length - 1; i > 0; i--) {
       }
       return a;
     };
-    const findPairing = (teamsList: any[], allowFirstVsFirst: boolean): any[] | null => {
-      const used: boolean[] = teamsList.map(() => false);
-      const result: any[] = [];
-      const ok = (a: any, b: any) => a.groupName !== b.groupName && (allowFirstVsFirst || !(a.position === 1 && b.position === 1));
-      const solve = (): boolean => {
-        const i = used.findIndex(u => !u);
-        if (i === -1) return true;
-        used[i] = true;
-        for (let j = 0; j < teamsList.length; j++) {
-          if (used[j] || !ok(teamsList[i], teamsList[j])) continue;
-          used[j] = true;
-          result.push({ teamA: teamsList[i], teamB: teamsList[j] });
-          if (solve()) return true;
-          result.pop();
-          used[j] = false;
-        }
-        used[i] = false;
-        return false;
-      };
-      return solve() ? result : null;
-    };
-    const shuffledQualified = shuffleArr(qualifiedTeams);
-    let matchups: any[] =
-      findPairing(shuffledQualified, false) ||
-      findPairing(shuffledQualified, true) ||
-      [];
-    if (matchups.length === 0) {
-      for (let i = 0; i < shuffledQualified.length - 1; i += 2) {
-        matchups.push({ teamA: shuffledQualified[i], teamB: shuffledQualified[i + 1] });
+    const byStrength = (a: any, b: any) =>
+      (a.position - b.position) ||
+      ((b.p > 0 ? b.pts / b.p : 0) - (a.p > 0 ? a.pts / a.p : 0)) ||
+      ((b.gf - b.ga) - (a.gf - a.ga)) ||
+      (b.gf - a.gf);
+    // prime ordinate dalla migliore, poi le altre dalla peggiore alla migliore
+    const topSeeds = qualifiedTeams.filter((t: any) => t.position === 1).sort(byStrength);
+    const others = qualifiedTeams.filter((t: any) => t.position !== 1).sort((a: any, b: any) => byStrength(b, a));
+    const used = new Set<string>();
+    let matchups: any[] = [];
+    const tryBuild = (): boolean => {
+      matchups = [];
+      used.clear();
+      const pool = [...others];
+      // ogni prima prende l'avversaria più debole disponibile di un altro girone
+      for (const seed of topSeeds) {
+        const opp = pool.find((t: any) => !used.has(t.id) && t.groupName !== seed.groupName);
+        if (!opp) return false;
+        used.add(opp.id);
+        matchups.push({ teamA: seed, teamB: opp });
       }
+      // le squadre restanti si affrontano tra loro, mai stesso girone
+      const rest = pool.filter((t: any) => !used.has(t.id));
+      const solveRest = (arr: any[]): any[] | null => {
+        if (arr.length === 0) return [];
+        const [first, ...tail] = arr;
+        for (let j = 0; j < tail.length; j++) {
+          if (tail[j].groupName === first.groupName) continue;
+          const sub = solveRest([...tail.slice(0, j), ...tail.slice(j + 1)]);
+          if (sub) return [{ teamA: first, teamB: tail[j] }, ...sub];
+        }
+        return null;
+      };
+      const restPairs = solveRest(rest);
+      if (!restPairs) return false;
+      matchups.push(...restPairs);
+      return true;
+    };
+    let built = tryBuild();
+    if (!built) {
+      // ripiego: sorteggio senza stesso girone, poi senza vincoli
+      const sh = shuffleArr(qualifiedTeams);
+      matchups = [];
+      for (let i = 0; i < sh.length - 1; i += 2) matchups.push({ teamA: sh[i], teamB: sh[i + 1] });
     }
     matchups = shuffleArr(matchups);
     try {
