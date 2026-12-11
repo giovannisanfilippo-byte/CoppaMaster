@@ -443,7 +443,7 @@ const um = matches.map(m => m.id === matchId ? { ...m, scoreA, scoreB, status: '
         </div>
       </div>
 
-      <main className="max-w-4xl mx-auto p-3 mt-2">
+      <main className="max-w-4xl mx-auto p-3 mt-2 overflow-x-hidden">
         <AnimatePresence mode="wait">
           {activeTab === 'matches' && (
             <motion.div key="matches" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-4">
@@ -469,8 +469,8 @@ const um = matches.map(m => m.id === matchId ? { ...m, scoreA, scoreB, status: '
                       {rm.map(match => {
                         const tA = teams.find(t => t.id === match.teamAId); const tB = teams.find(t => t.id === match.teamBId);
                         return (
-                          <div key={match.id} className="bg-white px-2 py-2 rounded-xl shadow-sm border border-slate-200 flex items-center gap-1">
-                            <span className="w-9 flex-shrink-0"></span>
+                          <div key={match.id} className="bg-white px-2 py-2 rounded-xl shadow-sm border border-slate-200 flex items-center gap-1 w-full max-w-full overflow-hidden">
+                            <span className="w-6 flex-shrink-0"></span>
                             <div className="flex-1 flex items-center justify-end gap-1 min-w-0">
                               <span className="font-bold text-slate-700 text-[11px] truncate">{tA?.name}</span>
                               {tA?.logoUrl
@@ -490,12 +490,12 @@ const um = matches.map(m => m.id === matchId ? { ...m, scoreA, scoreB, status: '
                               }
                                <span className="font-bold text-slate-700 text-[11px] truncate">{tB?.name}</span>
                             </div>
-                            <span className="w-9 flex-shrink-0 text-center">
+                            <span className="w-6 flex-shrink-0 text-center">
                               {match.status === 'finished' && match.forfeit && (
-                                <span className="text-[8px] font-black px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-700">TAV.</span>
+                                <span className="text-[7px] font-black px-1 py-0.5 rounded bg-amber-100 text-amber-700">TAV</span>
                               )}
                             </span>
-                            <button onClick={() => setSelectedMatchId(match.id)} className="flex-shrink-0 ml-1 text-indigo-400 hover:text-indigo-600 bg-indigo-50 hover:bg-indigo-100 p-1.5 rounded-lg transition-colors">📋</button>
+                            <button onClick={() => setSelectedMatchId(match.id)} className="flex-shrink-0 text-indigo-400 hover:text-indigo-600 bg-indigo-50 hover:bg-indigo-100 p-1 rounded-lg transition-colors text-sm">📋</button>
                           </div>
                         );
                       })}
