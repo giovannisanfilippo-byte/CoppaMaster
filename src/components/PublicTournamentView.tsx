@@ -470,40 +470,86 @@ const isGironi = groupStandings.length > 0;
                       {roundSize === 2 ? 'Finale' : roundSize === 4 ? 'Semifinali' : roundSize === 8 ? 'Quarti' : 'Ottavi'}
                     </h3>
                     <div className="flex flex-col justify-around flex-1 gap-6">
-                      {matches.filter(m => m.round === roundSize && (tournament.type === 'knockout' || m.matchType === 'playoff')).sort((a, b) => (a.positionInRound || 0) - (b.positionInRound || 0)).map(match => {
+                                            {matches.filter(m => m.round === roundSize && (tournament.type === 'knockout' || m.matchType === 'playoff')).sort((a, b) => (a.positionInRound || 0) - (b.positionInRound || 0)).map(match => {
                         const teamA = teams.find(t => t.id === match.teamAId);
                         const teamB = teams.find(t => t.id === match.teamBId);
+                        const isExpanded = expandedMatchId === match.id;
+                        const matchEvents = events.filter(e => e.matchId === match.id);
+                        const hasEvents = matchEvents.length > 0;
+                        const canExpand = match.status === 'finished' && hasEvents;
+                        const playerName = (playerId: string) => players.find(p => p.id === playerId)?.name ?? '?';
+                        const playerTeam = (playerId: string) => players.find(p => p.id === playerId)?.teamId;
+                        const goalsA = matchEvents.filter(e => e.type === 'gol' && playerTeam(e.playerId) === match.teamAId);
+                        const assistsA = matchEvents.filter(e => e.type === 'assist' && playerTeam(e.playerId) === match.teamAId);
+                        const goalsB = matchEvents.filter(e => e.type === 'gol' && playerTeam(e.playerId) === match.teamBId);
+                        const assistsB = matchEvents.filter(e => e.type === 'assist' && playerTeam(e.playerId) === match.teamBId);
                         return (
                           <div key={match.id} className="bg-white rounded-2xl shadow-sm border border-slate-200 w-48 overflow-hidden">
-  <div className="flex items-center justify-between px-3 py-2">
-  <div className="flex items-center gap-1.5 min-w-0">
-    {teamA?.logoUrl && <img src={teamA.logoUrl} alt="" className="w-5 h-5 rounded object-cover flex-shrink-0 border border-slate-100" />}
-    <span className={`text-xs font-bold truncate ${match.status === 'finished' && match.scoreA > match.scoreB ? 'text-indigo-600' : match.status === 'finished' && match.overtimeType && match.winnerId === match.teamAId ? 'text-indigo-600' : 'text-slate-600'}`}>{teamA?.name || '---'}</span>
-  </div>
-  <div className="flex items-center gap-1 flex-shrink-0">
-    {match.status === 'finished' && match.overtimeType && match.winnerId === match.teamAId && (
-      <span className="text-[9px] font-black px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-600">{match.overtimeType === 'penalties' ? 'R' : 'S'}</span>
-    )}
-    <span className="font-black text-slate-900 ml-1 text-sm">{match.status === 'finished' ? match.scoreA : '-'}</span>
-  </div>
-</div>
-{match.status === 'finished' && match.forfeit && (
-  <div className="text-center"><span className="text-[8px] font-black px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-700">TAV.</span></div>
-)}
-<div className="h-px bg-slate-100" />
-<div className="flex items-center justify-between px-3 py-2">
-  <div className="flex items-center gap-1.5 min-w-0">
-    {teamB?.logoUrl && <img src={teamB.logoUrl} alt="" className="w-5 h-5 rounded object-cover flex-shrink-0 border border-slate-100" />}
-    <span className={`text-xs font-bold truncate ${match.status === 'finished' && match.scoreB > match.scoreA ? 'text-indigo-600' : match.status === 'finished' && match.overtimeType && match.winnerId === match.teamBId ? 'text-indigo-600' : 'text-slate-600'}`}>{teamB?.name || '---'}</span>
-  </div>
-  <div className="flex items-center gap-1 flex-shrink-0">
-    {match.status === 'finished' && match.overtimeType && match.winnerId === match.teamBId && (
-      <span className="text-[9px] font-black px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-600">{match.overtimeType === 'penalties' ? 'R' : 'S'}</span>
-    )}
-    <span className="font-black text-slate-900 ml-1 text-sm">{match.status === 'finished' ? match.scoreB : '-'}</span>
-  </div>
-</div>
+                            <div
+                              className={canExpand ? 'cursor-pointer active:bg-slate-50' : ''}
+                              onClick={() => canExpand && setExpandedMatchId(isExpanded ? null : match.id)}
+                            >
+                              <div className="flex items-center justify-between px-3 py-2">
+                                <div className="flex items-center gap-1.5 min-w-0">
+                                  {teamA?.logoUrl && <img src={teamA.logoUrl} alt="" className="w-5 h-5 rounded object-cover flex-shrink-0 border border-slate-100" />}
+                                  <span className={`text-xs font-bold truncate ${match.status === 'finished' && match.scoreA > match.scoreB ? 'text-indigo-600' : match.status === 'finished' && match.overtimeType && match.winnerId === match.teamAId ? 'text-indigo-600' : 'text-slate-600'}`}>{teamA?.name || '---'}</span>
+                                </div>
+                                <div className="flex items-center gap-1 flex-shrink-0">
+                                  {match.status === 'finished' && match.overtimeType && match.winnerId === match.teamAId && (
+                                    <span className="text-[9px] font-black px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-600">{match.overtimeType === 'penalties' ? 'R' : 'S'}</span>
+                                  )}
+                                  <span className="font-black text-slate-900 ml-1 text-sm">{match.status === 'finished' ? match.scoreA : '-'}</span>
+                                </div>
+                              </div>
+                              {match.status === 'finished' && match.forfeit && (
+                                <div className="text-center"><span className="text-[8px] font-black px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-700">TAV.</span></div>
+                              )}
+                              <div className="h-px bg-slate-100" />
+                              <div className="flex items-center justify-between px-3 py-2">
+                                <div className="flex items-center gap-1.5 min-w-0">
+                                  {teamB?.logoUrl && <img src={teamB.logoUrl} alt="" className="w-5 h-5 rounded object-cover flex-shrink-0 border border-slate-100" />}
+                                  <span className={`text-xs font-bold truncate ${match.status === 'finished' && match.scoreB > match.scoreA ? 'text-indigo-600' : match.status === 'finished' && match.overtimeType && match.winnerId === match.teamBId ? 'text-indigo-600' : 'text-slate-600'}`}>{teamB?.name || '---'}</span>
+                                </div>
+                                <div className="flex items-center gap-1 flex-shrink-0">
+                                  {match.status === 'finished' && match.overtimeType && match.winnerId === match.teamBId && (
+                                    <span className="text-[9px] font-black px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-600">{match.overtimeType === 'penalties' ? 'R' : 'S'}</span>
+                                  )}
+                                  <span className="font-black text-slate-900 ml-1 text-sm">{match.status === 'finished' ? match.scoreB : '-'}</span>
+                                </div>
+                              </div>
+                              {canExpand && (
+                                <div className="text-center text-[9px] text-slate-400 pb-1 leading-none">{isExpanded ? '▲' : '▼'}</div>
+                              )}
                             </div>
+
+                            {isExpanded && (
+                              <div className="border-t border-slate-100 px-3 py-3 bg-slate-50 space-y-3">
+                                {[
+                                  { team: teamA, goals: goalsA, assists: assistsA },
+                                  { team: teamB, goals: goalsB, assists: assistsB },
+                                ].map((side, idx) => (
+                                  <div key={idx} className="space-y-1">
+                                    <div className="text-[9px] font-black uppercase tracking-widest text-slate-400 truncate">{side.team?.name}</div>
+                                    {side.goals.map(e => (
+                                      <div key={e.id} className="flex items-center gap-1.5 text-[11px]">
+                                        <span className="w-4 h-4 bg-emerald-100 text-emerald-600 rounded flex items-center justify-center text-[8px] font-black flex-shrink-0">G</span>
+                                        <span className="text-slate-700 font-medium truncate">{playerName(e.playerId)}</span>
+                                      </div>
+                                    ))}
+                                    {side.assists.map(e => (
+                                      <div key={e.id} className="flex items-center gap-1.5 text-[11px]">
+                                        <span className="w-4 h-4 bg-blue-100 text-blue-600 rounded flex items-center justify-center text-[8px] font-black flex-shrink-0">A</span>
+                                        <span className="text-slate-700 font-medium truncate">{playerName(e.playerId)}</span>
+                                      </div>
+                                    ))}
+                                    {side.goals.length === 0 && side.assists.length === 0 && (
+                                      <div className="text-[10px] text-slate-300 italic">Nessun evento</div>
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
                         );
                       })}
                     </div>
