@@ -586,7 +586,7 @@ const isGironi = groupStandings.length > 0;
                 className="w-full bg-white border border-slate-200 rounded-2xl px-4 py-3 font-black text-slate-700 text-sm outline-none shadow-sm"
               >
                 <option value="">Seleziona squadra...</option>
-                {teams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+                {[...teams].sort((a, b) => a.name.localeCompare(b.name, 'it')).map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
               </select>
 
               {!selectedRoseTeamId && (
