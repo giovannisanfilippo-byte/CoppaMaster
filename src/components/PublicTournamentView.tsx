@@ -36,6 +36,13 @@ export function PublicTournamentView() {
 
   useEffect(() => { if (tournamentId) loadData(); }, [tournamentId]);
 
+  useEffect(() => {
+    const link = document.querySelector('link[rel="manifest"]');
+    const parent = link?.parentNode;
+    link?.remove();
+    return () => { if (link && parent) parent.appendChild(link); };
+  }, []);
+
   const loadData = async () => {
     try {
       setLoading(true);
